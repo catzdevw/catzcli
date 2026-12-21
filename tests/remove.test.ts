@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import {
   access,
   mkdir,
@@ -13,26 +13,30 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
 const cliPath = path.join(repoRoot, "dist", "cli.js");
 
-function run(cwd, ...args) {
+function run(cwd: string, ...args: string[]): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [cliPath, ...args], {
     cwd,
     encoding: "utf8",
   });
 }
 
-async function createProject(prefix = "catz-remove-") {
+async function createProject(prefix = "catz-remove-"): Promise<string> {
   return mkdtemp(path.join(os.tmpdir(), prefix));
 }
 
-async function initialize(projectDir) {
+async function initialize(projectDir: string): Promise<void> {
   const result = run(projectDir, "init");
   assert.equal(result.status, 0, result.stderr);
 }
 
-async function addPresentation(projectDir) {
+async function addPresentation(projectDir: string): Promise<void> {
   const result = run(projectDir, "harness", "add", "presentation");
   assert.equal(result.status, 0, result.stderr);
 }
@@ -58,7 +62,7 @@ test("normal remove deletes the harness recursively and unregisters it", async (
     );
     await assert.rejects(access(harnessDir));
 
-    const manifest = JSON.parse(
+    const manifest: unknown = JSON.parse(
       await readFile(path.join(projectDir, ".catz", "catz.json"), "utf8"),
     );
     assert.deepEqual(manifest, { version: 1, harnesses: {} });
@@ -150,7 +154,7 @@ test("invalid manifest fails without changing manifest bytes or harness files", 
       "presentation",
       "harness.json",
     );
-    const invalidBytes = '{ this is invalid json }\n';
+    const invalidBytes = "{ this is invalid json }\n";
     const harnessBefore = await readFile(harnessManifestPath);
     await writeFile(manifestPath, invalidBytes, "utf8");
 
@@ -184,7 +188,7 @@ test("registered harness with an already-missing directory is still unregistered
     assert.match(result.stdout, /✓ Harness directory already absent/);
     assert.match(result.stdout, /✓ Unregistered presentation/);
 
-    const manifest = JSON.parse(
+    const manifest: unknown = JSON.parse(
       await readFile(path.join(projectDir, ".catz", "catz.json"), "utf8"),
     );
     assert.deepEqual(manifest, { version: 1, harnesses: {} });
@@ -229,7 +233,11 @@ test("remove uses the manifest as source of truth and preserves unrelated data",
     assert.equal(result.status, 0, result.stderr);
     await assert.rejects(access(communityDir));
 
-    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as {
+      theme: string;
+      nested: Record<string, unknown>;
+      harnesses: Record<string, unknown>;
+    };
     assert.equal(manifest.theme, "future-setting");
     assert.deepEqual(manifest.nested, { keep: true });
     assert.deepEqual(manifest.harnesses, {

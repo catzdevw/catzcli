@@ -1,4 +1,3 @@
-// @ts-ignore -- resolved by Node.js when the compiled CLI runs.
 import path from "node:path";
 import {
   InvalidWorkspaceManifestError,

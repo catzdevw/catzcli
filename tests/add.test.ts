@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import {
   access,
   mkdtemp,
@@ -12,21 +12,25 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
 const cliPath = path.join(repoRoot, "dist", "cli.js");
 
-function run(cwd, ...args) {
+function run(cwd: string, ...args: string[]): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [cliPath, ...args], {
     cwd,
     encoding: "utf8",
   });
 }
 
-async function createProject(prefix = "catz-add-") {
+async function createProject(prefix = "catz-add-"): Promise<string> {
   return mkdtemp(path.join(os.tmpdir(), prefix));
 }
 
-async function initialize(projectDir) {
+async function initialize(projectDir: string): Promise<void> {
   const result = run(projectDir, "init");
   assert.equal(result.status, 0, result.stderr);
 }
@@ -49,7 +53,7 @@ test("add presentation installs fixture metadata and registers the harness", asy
     const harnessDir = path.join(projectDir, ".catz", "harnesses", "presentation");
     await access(harnessDir);
 
-    const harnessManifest = JSON.parse(
+    const harnessManifest: unknown = JSON.parse(
       await readFile(path.join(harnessDir, "harness.json"), "utf8"),
     );
     assert.deepEqual(harnessManifest, {
@@ -59,7 +63,7 @@ test("add presentation installs fixture metadata and registers the harness", asy
       registry: "builtin",
     });
 
-    const workspaceManifest = JSON.parse(
+    const workspaceManifest: unknown = JSON.parse(
       await readFile(path.join(projectDir, ".catz", "catz.json"), "utf8"),
     );
     assert.deepEqual(workspaceManifest, {
@@ -97,7 +101,10 @@ test("add presentation twice does not overwrite existing files", async () => {
     const second = run(projectDir, "harness", "add", "presentation");
 
     assert.equal(second.status, 0, second.stderr);
-    assert.equal(second.stdout.trim(), "CATZ Harness\n\npresentation is already installed.");
+    assert.equal(
+      second.stdout.trim(),
+      "CATZ Harness\n\npresentation is already installed.",
+    );
     assert.equal(await readFile(harnessManifestPath, "utf8"), customHarnessBytes);
     assert.equal(await readFile(workspaceManifestPath, "utf8"), workspaceBefore);
   } finally {
@@ -116,7 +123,7 @@ test("add unknown harness fails cleanly", async () => {
     assert.match(result.stdout, /✗ Unknown harness: banana/);
     assert.match(result.stdout, /Available harnesses:\n  presentation/);
 
-    const manifest = JSON.parse(
+    const manifest: unknown = JSON.parse(
       await readFile(path.join(projectDir, ".catz", "catz.json"), "utf8"),
     );
     assert.deepEqual(manifest, { version: 1, harnesses: {} });
@@ -147,7 +154,7 @@ test("invalid catz.json fails without modifying workspace", async () => {
   try {
     await initialize(projectDir);
     const manifestPath = path.join(projectDir, ".catz", "catz.json");
-    const invalidBytes = '{ this is not valid json }\n';
+    const invalidBytes = "{ this is not valid json }\n";
     await writeFile(manifestPath, invalidBytes, "utf8");
 
     const result = run(projectDir, "harness", "add", "presentation");
@@ -190,7 +197,11 @@ test("add presentation preserves unrelated manifest data", async () => {
     const result = run(projectDir, "harness", "add", "presentation");
     assert.equal(result.status, 0, result.stderr);
 
-    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as {
+      futureSetting: string;
+      nested: Record<string, unknown>;
+      harnesses: Record<string, unknown>;
+    };
     assert.equal(manifest.futureSetting, "keep-me");
     assert.deepEqual(manifest.nested, { preserved: true });
     assert.deepEqual(manifest.harnesses.existing, {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import {
   access,
   mkdir,
@@ -12,39 +12,50 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { inspectDoctor } from "../dist/core/doctor.js";
+import { inspectDoctor } from "../src/core/doctor.js";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
 const cliPath = path.join(repoRoot, "dist", "cli.js");
 
-function run(cwd, ...args) {
+function run(cwd: string, ...args: string[]): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [cliPath, ...args], {
     cwd,
     encoding: "utf8",
   });
 }
 
-async function createProject(prefix = "catz-doctor-") {
+async function createProject(prefix = "catz-doctor-"): Promise<string> {
   return mkdtemp(path.join(os.tmpdir(), prefix));
 }
 
-async function initialize(projectDir) {
+async function initialize(projectDir: string): Promise<void> {
   const result = run(projectDir, "init");
   assert.equal(result.status, 0, result.stderr);
 }
 
-async function addPresentation(projectDir) {
+async function addPresentation(projectDir: string): Promise<void> {
   const result = run(projectDir, "harness", "add", "presentation");
   assert.equal(result.status, 0, result.stderr);
 }
 
-async function writeWorkspaceManifest(projectDir, manifest) {
+async function writeWorkspaceManifest(
+  projectDir: string,
+  manifest: Record<string, unknown>,
+): Promise<string> {
   const manifestPath = path.join(projectDir, ".catz", "catz.json");
   await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
   return manifestPath;
 }
 
-async function writeHarnessManifest(projectDir, name, manifest) {
+async function writeHarnessManifest(
+  projectDir: string,
+  name: string,
+  manifest: Record<string, unknown>,
+): Promise<string> {
   const harnessDir = path.join(projectDir, ".catz", "harnesses", name);
   await mkdir(harnessDir, { recursive: true });
   const manifestPath = path.join(harnessDir, "harness.json");

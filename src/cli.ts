@@ -1,15 +1,11 @@
 #!/usr/bin/env node
 
+import process from "node:process";
 import { addCommand } from "./commands/add.js";
 import { initCommand } from "./commands/init.js";
 import { listCommand } from "./commands/list.js";
 import { doctorCommand } from "./commands/doctor.js";
 import { removeCommand } from "./commands/remove.js";
-
-declare const process: {
-  argv: string[];
-  exitCode?: number;
-};
 
 const VERSION = "0.1.1";
 

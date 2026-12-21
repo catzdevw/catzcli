@@ -6,10 +6,14 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
 const cliPath = path.join(repoRoot, "dist", "cli.js");
 
-function runInit(cwd) {
+function runInit(cwd: string): string {
   return execFileSync(process.execPath, [cliPath, "init"], {
     cwd,
     encoding: "utf8",
@@ -28,7 +32,9 @@ test("catz init creates a workspace and does not overwrite catz.json", async () 
     assert.match(firstOutput, /✓ Created \.catz\/catz\.json/);
     assert.match(firstOutput, /CATZ workspace initialized\./);
 
-    const initialManifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    const initialManifest: unknown = JSON.parse(
+      await readFile(manifestPath, "utf8"),
+    );
     assert.deepEqual(initialManifest, { version: 1, harnesses: {} });
 
     const preservedManifest = `${JSON.stringify(

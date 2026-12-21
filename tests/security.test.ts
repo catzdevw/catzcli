@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import {
   access,
   mkdir,
@@ -14,26 +14,30 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
 const cliPath = path.join(repoRoot, "dist", "cli.js");
 
-function run(cwd, ...args) {
+function run(cwd: string, ...args: string[]): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [cliPath, ...args], {
     cwd,
     encoding: "utf8",
   });
 }
 
-async function createProject(prefix = "catz-security-") {
+async function createProject(prefix = "catz-security-"): Promise<string> {
   return mkdtemp(path.join(os.tmpdir(), prefix));
 }
 
-async function initialize(projectDir) {
+async function initialize(projectDir: string): Promise<void> {
   const result = run(projectDir, "init");
   assert.equal(result.status, 0, result.stderr);
 }
 
-async function linkDirectory(target, linkPath) {
+async function linkDirectory(target: string, linkPath: string): Promise<void> {
   await symlink(
     path.resolve(target),
     linkPath,
@@ -41,7 +45,10 @@ async function linkDirectory(target, linkPath) {
   );
 }
 
-async function writeManifest(projectDir, harnesses) {
+async function writeManifest(
+  projectDir: string,
+  harnesses: Record<string, unknown>,
+): Promise<{ manifestPath: string; bytes: string }> {
   const manifestPath = path.join(projectDir, ".catz", "catz.json");
   const bytes = `${JSON.stringify({ version: 1, harnesses }, null, 2)}\n`;
   await writeFile(manifestPath, bytes, "utf8");
@@ -85,7 +92,7 @@ test("add rejects a symlinked or junction harness root and cannot write outside 
     assert.equal(result.status, 1);
     assert.match(result.stdout, /Unsafe CATZ workspace path detected/);
     await assert.rejects(access(path.join(victimDir, "presentation")));
-    const manifest = JSON.parse(
+    const manifest: unknown = JSON.parse(
       await readFile(path.join(projectDir, ".catz", "catz.json"), "utf8"),
     );
     assert.deepEqual(manifest, { version: 1, harnesses: {} });
@@ -146,7 +153,10 @@ test("remove rejects a symlinked or junction harness directory", async () => {
     const result = run(projectDir, "harness", "remove", "presentation");
 
     assert.equal(result.status, 1);
-    assert.match(result.stdout, /containment could not be proven|Unsafe CATZ workspace path detected/);
+    assert.match(
+      result.stdout,
+      /containment could not be proven|Unsafe CATZ workspace path detected/,
+    );
     assert.equal(await readFile(sentinelPath, "utf8"), "keep\n");
     assert.equal(await readFile(manifestPath, "utf8"), bytes);
   } finally {

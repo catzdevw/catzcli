@@ -1,31 +1,30 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import {
-  mkdtemp,
-  readFile,
-  rm,
-  writeFile,
-} from "node:fs/promises";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
 const cliPath = path.join(repoRoot, "dist", "cli.js");
 
-function run(cwd, ...args) {
+function run(cwd: string, ...args: string[]): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [cliPath, ...args], {
     cwd,
     encoding: "utf8",
   });
 }
 
-async function createProject(prefix = "catz-list-") {
+async function createProject(prefix = "catz-list-"): Promise<string> {
   return mkdtemp(path.join(os.tmpdir(), prefix));
 }
 
-async function initialize(projectDir) {
+async function initialize(projectDir: string): Promise<void> {
   const result = run(projectDir, "init");
   assert.equal(result.status, 0, result.stderr);
 }
