@@ -7,7 +7,7 @@
   <a href="https://github.com/kyumw3b/CATZHarnessCLI/actions/workflows/ci.yml"><img src="https://github.com/kyumw3b/CATZHarnessCLI/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20-22c55e?logo=node.js&logoColor=white" alt="Node.js 20 or newer">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/tests-45%20passing-34d399" alt="45 tests passing">
+  <img src="https://img.shields.io/badge/tests-48%20passing-34d399" alt="48 tests passing">
 </p>
 
 <p align="center">
@@ -119,11 +119,28 @@ your-project/
 
 | Command | Purpose |
 | --- | --- |
+| `catz` | Launch the interactive cat mascot menu when running in a TTY (prints help in non-TTY/CI). |
 | `catz init` | Initialize a CATZ workspace without overwriting an existing manifest. |
-| `catz harness add <name>` | Install a supported harness and register its version. |
+| `catz harness add [name]` | Install a supported harness and register its version (prompts to pick one if `name` is omitted in a TTY). |
 | `catz harness list` | List harnesses registered in `.catz/catz.json`. |
-| `catz harness remove <name>` | Remove a registered harness only after CATZ proves the target remains inside its verified workspace boundary. |
+| `catz harness remove [name]` | Remove a registered harness after containment verification (prompts to pick and confirm in a TTY unless `-y`/`--yes` is passed). |
 | `catz harness doctor` | Run read-only health checks across the workspace and installed harnesses. |
+
+### CLI Options
+
+| Option | Purpose |
+| --- | --- |
+| `--help`, `-h` | Print command usage and exit. |
+| `--version`, `-V` | Print the CLI version and exit. |
+| `--yes`, `-y` | Skip interactive confirmation prompts (for scripts/automation). |
+| `--no-interactive` | Disable interactive menus and prompts; behave strictly as a non-interactive CLI. |
+
+### Interactive Mode Guidelines
+
+- **Interactive Hub:** Running `catz` with no arguments inside an interactive terminal displays the CATZ cat mascot, workspace status, and an arrow-key menu.
+- **Guided Flows:** After `catz init`, the CLI offers to install a harness immediately. Running `catz harness add` or `catz harness remove` without `<name>` opens an arrow-key selector.
+- **Automation & CI:** When `stdin`/`stdout` is not a TTY, when `CI` is set, or when `--no-interactive` is passed, CATZ never blocks on prompts—it prints help or executes directly. Use `-y` / `--yes` with `catz harness remove <name>` in scripts to skip confirmation.
+- **Color Control:** Set `NO_COLOR=1` to disable ANSI colors in the mascot banner.
 
 ### Workspace manifest
 
@@ -203,7 +220,7 @@ npm ci
 npm test
 ```
 
-The `v0.1.1` source target contains **45 passing tests**, including adversarial filesystem and manifest-safety coverage.
+The current source target contains **48 passing tests**, including adversarial filesystem, manifest-safety, and interactive-guard coverage.
 
 ### Link the CLI locally
 
@@ -229,13 +246,7 @@ The published package intentionally ships compiled `dist/` output plus npm's aut
 Current public package:
 
 ```text
-catz-harness@0.1.0
-```
-
-Current source target:
-
-```text
-catz-harness@0.1.1
+catz-harness@0.1.2
 ```
 
 Run it directly with:
