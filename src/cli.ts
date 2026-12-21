@@ -6,6 +6,7 @@ import { initCommand } from "./commands/init.js";
 import { listCommand } from "./commands/list.js";
 import { doctorCommand } from "./commands/doctor.js";
 import { removeCommand } from "./commands/remove.js";
+import { scaffoldCommand } from "./commands/scaffold.js";
 import {
   isInteractiveSession,
   promptAddHarness,
@@ -22,6 +23,7 @@ Usage:
 
 Commands:
   init
+  scaffold [folders...]
   harness add <name>
   harness list
   harness remove <name>
@@ -71,6 +73,11 @@ async function main(rawArgs: string[]): Promise<void> {
 
   if (command === "init" && args.length === 1) {
     process.exitCode = await initCommand();
+    return;
+  }
+
+  if (command === "scaffold") {
+    process.exitCode = await scaffoldCommand(args.slice(1));
     return;
   }
 
