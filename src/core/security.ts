@@ -1,7 +1,4 @@
-// Node built-in module typings are intentionally not required at runtime.
-// @ts-ignore -- resolved by Node.js when the compiled CLI runs.
 import { lstat, realpath } from "node:fs/promises";
-// @ts-ignore -- resolved by Node.js when the compiled CLI runs.
 import path from "node:path";
 
 interface ErrorWithCode extends Error {

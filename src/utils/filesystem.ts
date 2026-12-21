@@ -1,5 +1,3 @@
-// Node built-in module typings are intentionally not required at runtime.
-// @ts-ignore -- resolved by Node.js when the compiled CLI runs.
 import { access, mkdir, rm, writeFile } from "node:fs/promises";
 
 interface ErrorWithCode extends Error {

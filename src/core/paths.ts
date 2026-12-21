@@ -1,10 +1,5 @@
-// Node built-in module typings are intentionally not required at runtime.
-// @ts-ignore -- resolved by Node.js when the compiled CLI runs.
 import path from "node:path";
-
-declare const process: {
-  cwd(): string;
-};
+import process from "node:process";
 
 export interface CatzPaths {
   projectDir: string;

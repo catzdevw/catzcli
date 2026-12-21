@@ -1,20 +1,16 @@
-// @ts-ignore -- resolved by Node.js when the compiled CLI runs.
 import { readFile, stat } from "node:fs/promises";
-// @ts-ignore -- resolved by Node.js when the compiled CLI runs.
 import path from "node:path";
+import process from "node:process";
 import {
   InvalidWorkspaceManifestError,
   readWorkspaceManifest,
   SAFE_HARNESS_NAME,
   SAFE_VERSION,
+  type WorkspaceManifest,
 } from "./manifest.js";
 import { getCatzPaths } from "./paths.js";
 import { inspectSafeCatzPath } from "./security.js";
 import { pathExists } from "../utils/filesystem.js";
-
-declare const process: {
-  version: string;
-};
 
 const MINIMUM_NODE_MAJOR = 20;
 
@@ -126,7 +122,7 @@ export async function inspectDoctor(
     message: "CATZ workspace found",
   });
 
-  let manifest;
+  let manifest: WorkspaceManifest;
   try {
     manifest = await readWorkspaceManifest(paths.manifestFile);
   } catch (error) {

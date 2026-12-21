@@ -1,4 +1,3 @@
-// @ts-ignore -- resolved by Node.js when the compiled CLI runs.
 import { readFile, writeFile } from "node:fs/promises";
 
 export interface HarnessRegistration {
