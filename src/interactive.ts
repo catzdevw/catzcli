@@ -7,6 +7,10 @@ import { initCommand } from "./commands/init.js";
 import { listCommand } from "./commands/list.js";
 import { removeCommand } from "./commands/remove.js";
 import {
+  DEFAULT_SCAFFOLD_FOLDERS,
+  scaffoldCommand,
+} from "./commands/scaffold.js";
+import {
   InvalidWorkspaceManifestError,
   readWorkspaceManifest,
   type WorkspaceManifest,
@@ -17,7 +21,7 @@ import { inspectSafeCatzPath } from "./core/security.js";
 import { renderCatBanner, type CatMood } from "./mascot.js";
 import { pathExists } from "./utils/filesystem.js";
 
-type HubAction = "init" | "add" | "list" | "remove" | "doctor" | "exit";
+type HubAction = "init" | "scaffold" | "add" | "list" | "remove" | "doctor" | "exit";
 
 interface WorkspaceSummary {
   initialized: boolean;
@@ -218,6 +222,60 @@ export async function promptRemoveHarness(
   return removeCommand(targetName, options.projectDir);
 }
 
+export async function promptScaffoldFolders(
+  projectDir?: string,
+): Promise<number> {
+  const mode = await p.select<"default" | "custom">({
+    message: "Choose project folder structure:",
+    options: [
+      {
+        value: "default",
+        label: "Standard (frontend/ + backend/)",
+        hint: "Default starting structure",
+      },
+      {
+        value: "custom",
+        label: "Custom folders",
+        hint: "Enter your own folder names",
+      },
+    ],
+  });
+
+  if (p.isCancel(mode)) {
+    p.cancel("Cancelled.");
+    return 0;
+  }
+
+  if (mode === "default") {
+    console.log("");
+    return scaffoldCommand([...DEFAULT_SCAFFOLD_FOLDERS], projectDir);
+  }
+
+  const input = await p.text({
+    message: "Enter folder names (space or comma separated):",
+    placeholder: "frontend backend shared",
+    validate(value) {
+      if (!value || value.trim().length === 0) {
+        return "Please enter at least one folder name.";
+      }
+      return undefined;
+    },
+  });
+
+  if (p.isCancel(input)) {
+    p.cancel("Cancelled.");
+    return 0;
+  }
+
+  const folders = input
+    .split(/[\s,]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  console.log("");
+  return scaffoldCommand(folders, projectDir);
+}
+
 export async function runInteractiveHub(
   version: string,
   projectDir?: string,
@@ -236,6 +294,11 @@ export async function runInteractiveHub(
       summary.initialized
         ? [
             { value: "add", label: "Add a harness", hint: "catz harness add" },
+            {
+              value: "scaffold",
+              label: "Scaffold project folders",
+              hint: "frontend/ + backend/ or custom",
+            },
             {
               value: "list",
               label: "List installed harnesses",
@@ -258,6 +321,11 @@ export async function runInteractiveHub(
               value: "init",
               label: "Initialize CATZ workspace",
               hint: "catz init",
+            },
+            {
+              value: "scaffold",
+              label: "Scaffold project folders",
+              hint: "frontend/ + backend/ or custom",
             },
             {
               value: "doctor",
@@ -291,6 +359,8 @@ export async function runInteractiveHub(
           lastExitCode = await promptAddHarness(projectDir);
         }
       }
+    } else if (action === "scaffold") {
+      lastExitCode = await promptScaffoldFolders(projectDir);
     } else if (action === "add") {
       lastExitCode = await promptAddHarness(projectDir);
     } else if (action === "list") {

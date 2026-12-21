@@ -7,7 +7,7 @@
   <a href="https://github.com/kyumw3b/CATZHarnessCLI/actions/workflows/ci.yml"><img src="https://github.com/kyumw3b/CATZHarnessCLI/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20-22c55e?logo=node.js&logoColor=white" alt="Node.js 20 or newer">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/tests-48%20passing-34d399" alt="48 tests passing">
+  <img src="https://img.shields.io/badge/tests-52%20passing-34d399" alt="52 tests passing">
 </p>
 
 <p align="center">
@@ -121,6 +121,7 @@ your-project/
 | --- | --- |
 | `catz` | Launch the interactive cat mascot menu when running in a TTY (prints help in non-TTY/CI). |
 | `catz init` | Initialize a CATZ workspace without overwriting an existing manifest. |
+| `catz scaffold [folders...]` | Create standard project folders (`frontend/` and `backend/` by default, or custom folder names). |
 | `catz harness add [name]` | Install a supported harness and register its version (prompts to pick one if `name` is omitted in a TTY). |
 | `catz harness list` | List harnesses registered in `.catz/catz.json`. |
 | `catz harness remove [name]` | Remove a registered harness after containment verification (prompts to pick and confirm in a TTY unless `-y`/`--yes` is passed). |
@@ -220,7 +221,7 @@ npm ci
 npm test
 ```
 
-The current source target contains **48 passing tests**, including adversarial filesystem, manifest-safety, and interactive-guard coverage.
+The current source target contains **52 passing tests**, including adversarial filesystem, manifest-safety, scaffold, and interactive-guard coverage.
 
 ### Link the CLI locally
 
