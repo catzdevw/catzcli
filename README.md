@@ -73,7 +73,16 @@ Checks the runtime, workspace, manifest, harness directories, metadata, names, a
 
 ## Quick Start
 
-No global installation is required.
+### With Node.js (`>=20`)
+
+No global installation is required via `npx`, or install globally so `catz` is available anywhere:
+
+```bash
+npm install -g catz-harness
+catz --version
+```
+
+Or run directly with `npx`:
 
 ```bash
 npx catz-harness --version
@@ -83,6 +92,16 @@ npx catz-harness harness list
 npx catz-harness harness doctor
 npx catz-harness harness remove presentation
 npx catz-harness harness list
+```
+
+### Without Node.js (Standalone Binaries)
+
+Download the pre-built executable for Windows (`catz-windows-x64.exe`), macOS (`catz-macos-arm64` / `catz-macos-x64`), or Linux (`catz-linux-x64` / `catz-linux-arm64`) from **GitHub Releases**, add it to your `PATH`, and run `catz`.
+
+### With Docker
+
+```bash
+docker run --rm -v "${PWD}:/workspace" -w /workspace ghcr.io/catzdevw/catz-harness init
 ```
 
 CATZ creates a small, visible workspace inside the current project:
