@@ -6,8 +6,14 @@ import { initCommand } from "./commands/init.js";
 import { listCommand } from "./commands/list.js";
 import { doctorCommand } from "./commands/doctor.js";
 import { removeCommand } from "./commands/remove.js";
+import {
+  isInteractiveSession,
+  promptAddHarness,
+  promptRemoveHarness,
+  runInteractiveHub,
+} from "./interactive.js";
 
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 
 const HELP = `CATZ Harness CLI v${VERSION}
 
@@ -23,7 +29,9 @@ Commands:
 
 Options:
   --help
-  --version`;
+  --version
+  --yes, -y
+  --no-interactive`;
 
 function printHelp(): void {
   console.log(HELP);
@@ -33,13 +41,28 @@ function printVersion(): void {
   console.log(`CATZ Harness CLI v${VERSION}`);
 }
 
-async function main(args: string[]): Promise<void> {
+async function main(rawArgs: string[]): Promise<void> {
+  const interactive = isInteractiveSession(rawArgs);
+  const yes = rawArgs.includes("--yes") || rawArgs.includes("-y");
+  const args = rawArgs.filter(
+    (arg) => arg !== "--no-interactive" && arg !== "--yes" && arg !== "-y",
+  );
+
   if (args.includes("--version") || args.includes("-V")) {
     printVersion();
     return;
   }
 
-  if (args.length === 0 || args.includes("--help") || args.includes("-h")) {
+  if (args.includes("--help") || args.includes("-h")) {
+    printHelp();
+    return;
+  }
+
+  if (args.length === 0) {
+    if (interactive) {
+      process.exitCode = await runInteractiveHub(VERSION);
+      return;
+    }
     printHelp();
     return;
   }
@@ -48,6 +71,11 @@ async function main(args: string[]): Promise<void> {
 
   if (command === "init" && args.length === 1) {
     process.exitCode = await initCommand();
+    return;
+  }
+
+  if (command === "harness" && args[1] === "add" && args.length === 2 && interactive) {
+    process.exitCode = await promptAddHarness();
     return;
   }
 
@@ -61,7 +89,16 @@ async function main(args: string[]): Promise<void> {
     return;
   }
 
+  if (command === "harness" && args[1] === "remove" && args.length === 2 && interactive) {
+    process.exitCode = await promptRemoveHarness(undefined, { yes });
+    return;
+  }
+
   if (command === "harness" && args[1] === "remove" && args.length === 3) {
+    if (interactive && !yes) {
+      process.exitCode = await promptRemoveHarness(args[2], { yes });
+      return;
+    }
     process.exitCode = await removeCommand(args[2]);
     return;
   }
