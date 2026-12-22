@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/catz-hero.svg" alt="CATZ Harness CLI — Build. Install. Manage. Validate." width="100%">
+  <img src="assets/catz-hero.webp" alt="CATZ Harness CLI v0.1.2 showing the main menu with Add a harness selected" width="727">
 </p>
 
 <p align="center">
