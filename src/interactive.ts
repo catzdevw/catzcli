@@ -317,7 +317,7 @@ export async function promptScaffoldFolders(
 export async function promptSkillsMenu(
   projectDir?: string,
 ): Promise<number> {
-  const choice = await p.select<"init" | "add" | "list">({
+  const choice = await p.select<"init" | "add" | "ai-engineering" | "list">({
     message: "Agent skills (.agents/skills/):",
     options: [
       {
@@ -329,6 +329,11 @@ export async function promptSkillsMenu(
         value: "add",
         label: "Create a new skill",
         hint: "Create .agents/skills/<name>/SKILL.md",
+      },
+      {
+        value: "ai-engineering",
+        label: "Add AI Engineering skill",
+        hint: "Create .agents/skills/ai-engineering/SKILL.md",
       },
       {
         value: "list",
@@ -346,6 +351,11 @@ export async function promptSkillsMenu(
   if (choice === "init") {
     console.log("");
     return skillsInitCommand(projectDir);
+  }
+
+  if (choice === "ai-engineering") {
+    console.log("");
+    return skillsAddCommand("ai-engineering", projectDir);
   }
 
   if (choice === "list") {
