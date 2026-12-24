@@ -8,6 +8,12 @@ import { listCommand } from "./commands/list.js";
 import { removeCommand } from "./commands/remove.js";
 import { scaffoldCommand } from "./commands/scaffold.js";
 import {
+  SAFE_SKILL_NAME,
+  skillsAddCommand,
+  skillsInitCommand,
+  skillsListCommand,
+} from "./commands/skills.js";
+import {
   InvalidWorkspaceManifestError,
   readWorkspaceManifest,
   type WorkspaceManifest,
@@ -18,7 +24,15 @@ import { inspectSafeCatzPath } from "./core/security.js";
 import { renderCatBanner, type CatMood } from "./mascot.js";
 import { pathExists } from "./utils/filesystem.js";
 
-type HubAction = "init" | "scaffold" | "add" | "list" | "remove" | "doctor" | "exit";
+type HubAction =
+  | "init"
+  | "scaffold"
+  | "skills"
+  | "add"
+  | "list"
+  | "remove"
+  | "doctor"
+  | "exit";
 
 interface WorkspaceSummary {
   initialized: boolean;
@@ -300,6 +314,65 @@ export async function promptScaffoldFolders(
   return scaffoldCommand(folders, projectDir);
 }
 
+export async function promptSkillsMenu(
+  projectDir?: string,
+): Promise<number> {
+  const choice = await p.select<"init" | "add" | "list">({
+    message: "Agent skills (.agents/skills/):",
+    options: [
+      {
+        value: "init",
+        label: "Initialize .agents/skills/",
+        hint: "Create .agents/skills/ with a blank SKILL.md template",
+      },
+      {
+        value: "add",
+        label: "Create a new skill",
+        hint: "Create .agents/skills/<name>/SKILL.md",
+      },
+      {
+        value: "list",
+        label: "List project skills",
+        hint: "catz skills list",
+      },
+    ],
+  });
+
+  if (p.isCancel(choice)) {
+    p.cancel("Cancelled.");
+    return 0;
+  }
+
+  if (choice === "init") {
+    console.log("");
+    return skillsInitCommand(projectDir);
+  }
+
+  if (choice === "list") {
+    console.log("");
+    return skillsListCommand(projectDir);
+  }
+
+  const skillName = await p.text({
+    message: "Enter skill name:",
+    placeholder: "code-review",
+    validate(value) {
+      if (!value || !SAFE_SKILL_NAME.test(value.trim())) {
+        return "Use lowercase letters, numbers, hyphens, or underscores.";
+      }
+      return undefined;
+    },
+  });
+
+  if (p.isCancel(skillName)) {
+    p.cancel("Cancelled.");
+    return 0;
+  }
+
+  console.log("");
+  return skillsAddCommand(skillName.trim(), projectDir);
+}
+
 export async function runInteractiveHub(
   version: string,
   projectDir?: string,
@@ -322,6 +395,11 @@ export async function runInteractiveHub(
               value: "scaffold",
               label: "Create project folders",
               hint: "frontend/ + backend/ or custom",
+            },
+            {
+              value: "skills",
+              label: "Agent skills",
+              hint: "catz skills (.agents/skills/)",
             },
             {
               value: "list",
@@ -350,6 +428,11 @@ export async function runInteractiveHub(
               value: "scaffold",
               label: "Create project folders",
               hint: "frontend/ + backend/ or custom",
+            },
+            {
+              value: "skills",
+              label: "Agent skills",
+              hint: "catz skills (.agents/skills/)",
             },
             {
               value: "doctor",
@@ -385,6 +468,8 @@ export async function runInteractiveHub(
       }
     } else if (action === "scaffold") {
       lastExitCode = await promptScaffoldFolders(projectDir);
+    } else if (action === "skills") {
+      lastExitCode = await promptSkillsMenu(projectDir);
     } else if (action === "add") {
       lastExitCode = await promptAddHarness(projectDir);
     } else if (action === "list") {

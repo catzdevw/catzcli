@@ -35,12 +35,10 @@ export async function removeDirectory(directoryPath: string): Promise<boolean> {
   }
 }
 
-export async function writeJsonFileIfMissing(
+export async function writeTextFileIfMissing(
   filePath: string,
-  value: unknown,
+  content: string,
 ): Promise<boolean> {
-  const content = `${JSON.stringify(value, null, 2)}\n`;
-
   try {
     await writeFile(filePath, content, { encoding: "utf8", flag: "wx" });
     return true;
@@ -51,6 +49,13 @@ export async function writeJsonFileIfMissing(
 
     throw error;
   }
+}
+
+export async function writeJsonFileIfMissing(
+  filePath: string,
+  value: unknown,
+): Promise<boolean> {
+  return writeTextFileIfMissing(filePath, `${JSON.stringify(value, null, 2)}\n`);
 }
 
 function isAlreadyExistsError(error: unknown): error is ErrorWithCode {

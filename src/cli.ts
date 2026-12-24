@@ -13,9 +13,15 @@ import {
   type ScaffoldOptions,
 } from "./commands/scaffold.js";
 import {
+  skillsAddCommand,
+  skillsInitCommand,
+  skillsListCommand,
+} from "./commands/skills.js";
+import {
   isInteractiveSession,
   promptAddHarness,
   promptRemoveHarness,
+  promptSkillsMenu,
   runInteractiveHub,
 } from "./interactive.js";
 
@@ -29,6 +35,9 @@ Usage:
 Commands:
   init
   scaffold [folders...] [--frontend <empty|vite-react-ts>] [--backend <empty|standard>]
+  skills init
+  skills add <name>
+  skills list
   harness add <name>
   harness list
   harness remove <name>
@@ -164,6 +173,34 @@ async function main(rawArgs: string[]): Promise<void> {
 
   if (command === "harness" && args[1] === "doctor" && args.length === 2) {
     process.exitCode = await doctorCommand();
+    return;
+  }
+
+  if (command === "skills") {
+    if (args.length === 1) {
+      process.exitCode = interactive
+        ? await promptSkillsMenu()
+        : await skillsInitCommand();
+      return;
+    }
+
+    if (args[1] === "init" && args.length === 2) {
+      process.exitCode = await skillsInitCommand();
+      return;
+    }
+
+    if (args[1] === "add" && args.length === 3) {
+      process.exitCode = await skillsAddCommand(args[2]);
+      return;
+    }
+
+    if (args[1] === "list" && args.length === 2) {
+      process.exitCode = await skillsListCommand();
+      return;
+    }
+
+    console.error("Usage: catz skills <init|add <name>|list>");
+    process.exitCode = 1;
     return;
   }
 
