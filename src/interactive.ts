@@ -28,6 +28,7 @@ type HubAction =
   | "init"
   | "scaffold"
   | "skills"
+  | "ai-engineering"
   | "add"
   | "list"
   | "remove"
@@ -317,7 +318,7 @@ export async function promptScaffoldFolders(
 export async function promptSkillsMenu(
   projectDir?: string,
 ): Promise<number> {
-  const choice = await p.select<"init" | "add" | "ai-engineering" | "list">({
+  const choice = await p.select<"init" | "add" | "list">({
     message: "Agent skills (.agents/skills/):",
     options: [
       {
@@ -329,11 +330,6 @@ export async function promptSkillsMenu(
         value: "add",
         label: "Create a new skill",
         hint: "Create .agents/skills/<name>/SKILL.md",
-      },
-      {
-        value: "ai-engineering",
-        label: "Add AI Engineering skill",
-        hint: "Create .agents/skills/ai-engineering/SKILL.md",
       },
       {
         value: "list",
@@ -351,11 +347,6 @@ export async function promptSkillsMenu(
   if (choice === "init") {
     console.log("");
     return skillsInitCommand(projectDir);
-  }
-
-  if (choice === "ai-engineering") {
-    console.log("");
-    return skillsAddCommand("ai-engineering", projectDir);
   }
 
   if (choice === "list") {
@@ -412,6 +403,11 @@ export async function runInteractiveHub(
               hint: "catz skills (.agents/skills/)",
             },
             {
+              value: "ai-engineering",
+              label: "Add AI Engineering skill",
+              hint: "catz skills add ai-engineering",
+            },
+            {
               value: "list",
               label: "List installed harnesses",
               hint: "catz harness list",
@@ -443,6 +439,11 @@ export async function runInteractiveHub(
               value: "skills",
               label: "Agent skills",
               hint: "catz skills (.agents/skills/)",
+            },
+            {
+              value: "ai-engineering",
+              label: "Add AI Engineering skill",
+              hint: "catz skills add ai-engineering",
             },
             {
               value: "doctor",
@@ -480,6 +481,8 @@ export async function runInteractiveHub(
       lastExitCode = await promptScaffoldFolders(projectDir);
     } else if (action === "skills") {
       lastExitCode = await promptSkillsMenu(projectDir);
+    } else if (action === "ai-engineering") {
+      lastExitCode = await skillsAddCommand("ai-engineering", projectDir);
     } else if (action === "add") {
       lastExitCode = await promptAddHarness(projectDir);
     } else if (action === "list") {
