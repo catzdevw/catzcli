@@ -6,10 +6,7 @@ import { doctorCommand } from "./commands/doctor.js";
 import { initCommand } from "./commands/init.js";
 import { listCommand } from "./commands/list.js";
 import { removeCommand } from "./commands/remove.js";
-import {
-  DEFAULT_SCAFFOLD_FOLDERS,
-  scaffoldCommand,
-} from "./commands/scaffold.js";
+import { scaffoldCommand } from "./commands/scaffold.js";
 import {
   InvalidWorkspaceManifestError,
   readWorkspaceManifest,
@@ -225,13 +222,23 @@ export async function promptRemoveHarness(
 export async function promptScaffoldFolders(
   projectDir?: string,
 ): Promise<number> {
-  const mode = await p.select<"default" | "custom">({
+  const mode = await p.select<"standard" | "frontend" | "backend" | "custom">({
     message: "Choose project folder structure:",
     options: [
       {
-        value: "default",
+        value: "standard",
         label: "Standard (frontend/ + backend/)",
-        hint: "Default starting structure",
+        hint: "Vite + React + TS frontend & standard backend",
+      },
+      {
+        value: "frontend",
+        label: "Frontend only (Vite + React + TypeScript)",
+        hint: "Create frontend/ using create-vite react-ts",
+      },
+      {
+        value: "backend",
+        label: "Backend only (Standard structure)",
+        hint: "backend/src, routes, controllers, tests",
       },
       {
         value: "custom",
@@ -246,9 +253,26 @@ export async function promptScaffoldFolders(
     return 0;
   }
 
-  if (mode === "default") {
+  if (mode === "standard") {
     console.log("");
-    return scaffoldCommand([...DEFAULT_SCAFFOLD_FOLDERS], projectDir);
+    return scaffoldCommand(undefined, projectDir, {
+      frontend: "vite-react-ts",
+      backend: "standard",
+    });
+  }
+
+  if (mode === "frontend") {
+    console.log("");
+    return scaffoldCommand(undefined, projectDir, {
+      frontend: "vite-react-ts",
+    });
+  }
+
+  if (mode === "backend") {
+    console.log("");
+    return scaffoldCommand(undefined, projectDir, {
+      backend: "standard",
+    });
   }
 
   const input = await p.text({
@@ -296,7 +320,7 @@ export async function runInteractiveHub(
             { value: "add", label: "Add a harness", hint: "catz harness add" },
             {
               value: "scaffold",
-              label: "Scaffold project folders",
+              label: "Create project folders",
               hint: "frontend/ + backend/ or custom",
             },
             {
@@ -324,7 +348,7 @@ export async function runInteractiveHub(
             },
             {
               value: "scaffold",
-              label: "Scaffold project folders",
+              label: "Create project folders",
               hint: "frontend/ + backend/ or custom",
             },
             {

@@ -6,7 +6,12 @@ import { initCommand } from "./commands/init.js";
 import { listCommand } from "./commands/list.js";
 import { doctorCommand } from "./commands/doctor.js";
 import { removeCommand } from "./commands/remove.js";
-import { scaffoldCommand } from "./commands/scaffold.js";
+import {
+  scaffoldCommand,
+  type BackendTemplate,
+  type FrontendTemplate,
+  type ScaffoldOptions,
+} from "./commands/scaffold.js";
 import {
   isInteractiveSession,
   promptAddHarness,
@@ -23,7 +28,7 @@ Usage:
 
 Commands:
   init
-  scaffold [folders...]
+  scaffold [folders...] [--frontend <empty|vite-react-ts>] [--backend <empty|standard>]
   harness add <name>
   harness list
   harness remove <name>
@@ -41,6 +46,44 @@ function printHelp(): void {
 
 function printVersion(): void {
   console.log(`CATZ Harness CLI v${VERSION}`);
+}
+
+function parseScaffoldArgs(rawArgs: string[]): {
+  folders: string[];
+  options: ScaffoldOptions;
+} | null {
+  const folders: string[] = [];
+  const options: ScaffoldOptions = {};
+
+  for (let i = 0; i < rawArgs.length; i++) {
+    const arg = rawArgs[i];
+    if (arg === "--frontend") {
+      const value = rawArgs[++i];
+      if (value !== "empty" && value !== "vite-react-ts") {
+        console.error(
+          `Invalid --frontend value: ${value ?? "(missing)"}. Expected 'empty' or 'vite-react-ts'.`,
+        );
+        return null;
+      }
+      options.frontend = value as FrontendTemplate;
+    } else if (arg === "--backend") {
+      const value = rawArgs[++i];
+      if (value !== "empty" && value !== "standard") {
+        console.error(
+          `Invalid --backend value: ${value ?? "(missing)"}. Expected 'empty' or 'standard'.`,
+        );
+        return null;
+      }
+      options.backend = value as BackendTemplate;
+    } else if (arg.startsWith("-")) {
+      console.error(`Unknown option for scaffold: ${arg}`);
+      return null;
+    } else {
+      folders.push(arg);
+    }
+  }
+
+  return { folders, options };
 }
 
 async function main(rawArgs: string[]): Promise<void> {
@@ -77,7 +120,16 @@ async function main(rawArgs: string[]): Promise<void> {
   }
 
   if (command === "scaffold") {
-    process.exitCode = await scaffoldCommand(args.slice(1));
+    const parsed = parseScaffoldArgs(args.slice(1));
+    if (!parsed) {
+      process.exitCode = 1;
+      return;
+    }
+    process.exitCode = await scaffoldCommand(
+      parsed.folders,
+      undefined,
+      parsed.options,
+    );
     return;
   }
 
