@@ -28,6 +28,7 @@ type HubAction =
   | "init"
   | "scaffold"
   | "skills"
+  | "ai-engineering"
   | "add"
   | "list"
   | "remove"
@@ -402,6 +403,11 @@ export async function runInteractiveHub(
               hint: "catz skills (.agents/skills/)",
             },
             {
+              value: "ai-engineering",
+              label: "Add AI Engineering skill",
+              hint: "catz skills add ai-engineering",
+            },
+            {
               value: "list",
               label: "List installed harnesses",
               hint: "catz harness list",
@@ -433,6 +439,11 @@ export async function runInteractiveHub(
               value: "skills",
               label: "Agent skills",
               hint: "catz skills (.agents/skills/)",
+            },
+            {
+              value: "ai-engineering",
+              label: "Add AI Engineering skill",
+              hint: "catz skills add ai-engineering",
             },
             {
               value: "doctor",
@@ -470,6 +481,8 @@ export async function runInteractiveHub(
       lastExitCode = await promptScaffoldFolders(projectDir);
     } else if (action === "skills") {
       lastExitCode = await promptSkillsMenu(projectDir);
+    } else if (action === "ai-engineering") {
+      lastExitCode = await skillsAddCommand("ai-engineering", projectDir);
     } else if (action === "add") {
       lastExitCode = await promptAddHarness(projectDir);
     } else if (action === "list") {

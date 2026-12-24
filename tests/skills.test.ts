@@ -126,3 +126,44 @@ test("catz skills list handles empty workspace and lists skills alphabetically",
     await rm(projectDir, { recursive: true, force: true });
   }
 });
+
+test("catz skills add ai-engineering creates AI Engineering skill template and is idempotent", async () => {
+  const projectDir = await mkdtemp(path.join(os.tmpdir(), "catz-skills-"));
+
+  try {
+    const first = run(projectDir, "skills", "add", "ai-engineering");
+    assert.equal(first.status, 0, first.stderr);
+    assert.match(
+      first.stdout,
+      /✓ Created \.agents\/skills\/ai-engineering\/SKILL\.md/,
+    );
+
+    const skillFile = path.join(
+      projectDir,
+      ".agents",
+      "skills",
+      "ai-engineering",
+      "SKILL.md",
+    );
+    const content = await readFile(skillFile, "utf8");
+    assert.match(content, /^---\r?\nname: ai-engineering\r?\n/);
+    assert.match(content, /# AI Engineering/);
+    assert.match(content, /## When to Use/);
+    assert.match(content, /## Instructions/);
+    assert.match(content, /## Constraints/);
+
+    await writeFile(skillFile, "# custom ai engineering\n", "utf8");
+    const second = run(projectDir, "skills", "add", "ai-engineering");
+    assert.equal(second.status, 0, second.stderr);
+    assert.match(
+      second.stdout,
+      /• \.agents\/skills\/ai-engineering\/SKILL\.md already exists/,
+    );
+    assert.equal(
+      await readFile(skillFile, "utf8"),
+      "# custom ai engineering\n",
+    );
+  } finally {
+    await rm(projectDir, { recursive: true, force: true });
+  }
+});

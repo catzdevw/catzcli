@@ -10,6 +10,47 @@ import {
 
 export const SAFE_SKILL_NAME = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
+export function buildAiEngineeringSkillTemplate(): string {
+  return `---
+name: ai-engineering
+description: Design, build, evaluate, and harden AI-powered features, LLM workflows, RAG pipelines, and agentic systems.
+---
+
+# AI Engineering
+
+## When to Use
+
+- Designing or implementing LLM integrations, structured outputs, or tool-calling workflows.
+- Building retrieval-augmented generation (RAG) pipelines, embeddings, or semantic search.
+- Creating evaluation datasets, regression evals, guardrails, or prompt/context optimizations.
+- Hardening AI features for latency, cost, reliability, and security.
+
+## Instructions
+
+1. **Define the contract and evals first**: Establish clear input/output schemas, success metrics (accuracy, latency, cost, safety), and a baseline evaluation set before iterating on prompts or models.
+2. **Engineer context intentionally**: Keep system instructions concise and unambiguous, supply only relevant context, and enforce structured outputs (e.g., JSON Schema) at system boundaries.
+3. **Ground retrieval pipelines**: Use appropriate chunking, metadata filtering, and hybrid search for RAG; require source citations or grounding checks when factual accuracy matters.
+4. **Build safe, bounded tools and agents**: Give tools narrow responsibilities, strict parameter validation, explicit timeouts, bounded retry/step limits, and confirmation gates for state-changing actions.
+5. **Measure and observe**: Log model versions, prompt versions, token usage, latency, and failure categories (without exposing secrets or PII), and run automated evals on every prompt or model change.
+6. **Optimize reliability and cost**: Handle rate limits and transient failures gracefully, cache deterministic steps, and route simpler tasks to faster/smaller models where evals confirm quality.
+
+## Constraints
+
+- Never hardcode API keys, credentials, or sensitive user data in prompts, code, or logs.
+- Never pass unvalidated model output directly into shell commands, SQL queries, file paths, or authorization checks.
+- Avoid unbounded agent loops, missing timeouts, or shipping prompt/model changes without evaluation.
+`;
+}
+
+const BUILTIN_SKILL_TEMPLATES: Record<string, () => string> = {
+  "ai-engineering": buildAiEngineeringSkillTemplate,
+};
+
+export function getSkillTemplate(skillName = "skill-name"): string {
+  const builtinBuilder = BUILTIN_SKILL_TEMPLATES[skillName];
+  return builtinBuilder ? builtinBuilder() : buildSkillTemplate(skillName);
+}
+
 export function buildSkillTemplate(skillName = "skill-name"): string {
   return `---
 name: ${skillName}
@@ -127,7 +168,7 @@ export async function skillsAddCommand(
     await assertSafeCatzPath(resolvedRoot, skillFile, "file");
     const fileCreated = await writeTextFileIfMissing(
       skillFile,
-      buildSkillTemplate(normalizedName),
+      getSkillTemplate(normalizedName),
     );
     await assertSafeCatzPath(resolvedRoot, skillFile, "file");
 
