@@ -28,20 +28,6 @@
 
 ---
 
-## Why CATZ
-
-<img align="right" src="assets/catz-mascot.svg" alt="CATZ terminal cat mascot" width="220">
-
-Engineering knowledge often ends up scattered across prompts, checklists, Markdown files, repositories, and personal workflows. That makes good practices difficult to reuse consistently from one project to the next.
-
-**CATZ turns reusable engineering guidance into project-local harnesses that can be installed, tracked, validated, and removed through one predictable CLI.**
-
-The CLI keeps the workspace explicit: CATZ state lives inside the project, the manifest is the source of truth, and diagnostics are read-only.
-
-CATZ is being built as an open-source engineering harness ecosystem. This repository provides the command-line layer that manages those harnesses.
-
-<br clear="right">
-
 ## How It Works
 
 Three commands are enough to understand the core workflow.
