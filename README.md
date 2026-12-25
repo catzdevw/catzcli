@@ -103,7 +103,7 @@ The Vite option downloads a project generator and may require a newer Node.js ve
 | --- | --- |
 | Your shell cannot find `catz` | Reopen the terminal and run `catz --version`. If it still fails, try `npx catz-harness@latest --version`. |
 | The menu shows an uninitialized workspace | Check that you are in the project root, then run `catz init`. |
-| The cat appears as plain text | Expand the terminal to at least 68 columns and 20 rows. Longer messages need more space. Check whether `NO_COLOR` is set. |
+| The cat appears as plain text | Use a color terminal at least 40 columns wide and 8 rows tall. For v0.1.4, allow 80 columns and 24 rows. Check whether `NO_COLOR` is set or `TERM` is set to `dumb`. |
 | You want the pixel cat without animation | Set `CATZ_NO_MOTION=1` in your environment. In PowerShell, run `$env:CATZ_NO_MOTION = "1"` before launching CATZ. |
 | You see help instead of the menu | Run `catz` in an interactive terminal. CI, redirected streams, and `--no-interactive` disable prompts. |
 
