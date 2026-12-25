@@ -140,6 +140,7 @@ your-project/
 
 - **Interactive Hub:** Running `catz` with no arguments inside an interactive terminal displays the CATZ cat mascot, workspace status, and an arrow-key menu (including **Create project folders** for Vite + React + TypeScript frontend, standard backend structure, or custom folders).
 - **Guided Flows:** After `catz init`, the CLI offers to install a harness immediately. Running `catz harness add` or `catz harness remove` without `<name>` opens an arrow-key selector.
+- **Pixel mascot:** The cat wakes up once on startup in color terminals with enough space (at least 68 columns and 20 rows). Set `CATZ_NO_MOTION=1` to keep the pixel art still. Set `NO_COLOR=1` for the classic text cat. Compact terminals also use the text version.
 - **Automation & CI:** When `stdin`/`stdout` is not a TTY, when `CI` is set, or when `--no-interactive` is passed, CATZ never blocks on prompts—it prints help or executes directly. Use `-y` / `--yes` with `catz harness remove <name>` in scripts to skip confirmation.
 - **Color Control:** Set `NO_COLOR=1` to disable ANSI colors in the mascot banner.
 

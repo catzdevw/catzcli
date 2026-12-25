@@ -21,7 +21,7 @@ import {
 import { getCatzPaths } from "./core/paths.js";
 import { listAvailableHarnesses } from "./core/registry.js";
 import { inspectSafeCatzPath } from "./core/security.js";
-import { renderCatBanner, type CatMood } from "./mascot.js";
+import { printCatBanner, renderCatBanner, type CatMood } from "./mascot.js";
 import { pathExists } from "./utils/filesystem.js";
 
 type HubAction =
@@ -385,7 +385,7 @@ export async function runInteractiveHub(
     const { mood, subtitle } = getBannerMood(summary);
 
     console.log("");
-    console.log(renderCatBanner({ version, mood, subtitle }));
+    await printCatBanner({ version, mood, subtitle });
     console.log("");
 
     const menuOptions: Array<{ value: HubAction; label: string; hint?: string }> =
