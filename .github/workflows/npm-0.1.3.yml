@@ -1,0 +1,30 @@
+name: Publish catz-harness 0.1.3
+on:
+  push:
+    branches: [release/npm-0.1.3]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.event.created && github.repository == 'catzdevw/catzcli'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 039bf4f2694b28c2dc379108bdae71c53d65e622
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm pack
+      - run: |
+          test "$(node dist/cli.js --version)" = 'CATZ Harness CLI v0.1.3'
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::NPM_TOKEN is not configured"
+            exit 1
+          fi
+          npm publish ./catz-harness-0.1.3.tgz --access public --tag latest --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
