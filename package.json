@@ -1,6 +1,6 @@
 {
   "name": "catz-harness",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "description": "A lightweight CLI for initializing CATZ workspaces and managing CATZ harnesses.",
   "type": "module",
   "bin": {
@@ -28,11 +28,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kyumw3b/CATZHarnessCLI.git"
+    "url": "git+https://github.com/catzdevw/catzcli.git"
   },
-  "homepage": "https://github.com/kyumw3b/CATZHarnessCLI#readme",
+  "homepage": "https://github.com/catzdevw/catzcli#readme",
   "bugs": {
-    "url": "https://github.com/kyumw3b/CATZHarnessCLI/issues"
+    "url": "https://github.com/catzdevw/catzcli/issues"
   },
   "publishConfig": {
     "access": "public"

@@ -25,7 +25,7 @@ import {
   runInteractiveHub,
 } from "./interactive.js";
 
-const VERSION = "0.1.2";
+const VERSION = "0.1.3";
 
 const HELP = `CATZ Harness CLI v${VERSION}
 

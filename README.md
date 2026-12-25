@@ -4,10 +4,9 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/catz-harness"><img src="https://img.shields.io/npm/v/catz-harness?label=npm&color=7c3aed" alt="npm version"></a>
-  <a href="https://github.com/kyumw3b/CATZHarnessCLI/actions/workflows/ci.yml"><img src="https://github.com/kyumw3b/CATZHarnessCLI/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/catzdevw/catzcli/actions/workflows/ci.yml"><img src="https://github.com/catzdevw/catzcli/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20-22c55e?logo=node.js&logoColor=white" alt="Node.js 20 or newer">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/tests-52%20passing-34d399" alt="52 tests passing">
 </p>
 
 <p align="center">
@@ -15,7 +14,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Security update:** npm `v0.1.0` has a known symlink/junction workspace-boundary weakness when used inside a maliciously prepared repository. `v0.1.1` hardens filesystem containment and is the current source target. Until `v0.1.1` is published, avoid running `v0.1.0` in untrusted repositories.
+> **Security update:** npm `v0.1.0` has a known symlink/junction workspace-boundary weakness when used inside a maliciously prepared repository. `v0.1.1` hardens filesystem containment. Avoid running `v0.1.0` in untrusted repositories.
 
 <p align="center">
   <a href="#why-catz">Why CATZ</a> ·
@@ -187,7 +186,7 @@ These ecosystem projects are not automatically installable through the CLI unles
 
 ## Safety by Design
 
-CATZ keeps its behavior small and predictable. The `v0.1.1` source target adds explicit filesystem-boundary hardening after the first public security audit.
+CATZ keeps its behavior small and predictable. Version `0.1.1` added explicit filesystem-boundary hardening after the first public security audit.
 
 - **Verified filesystem containment** — write/delete operations reject symlinked or junction CATZ paths and fail closed when containment cannot be proven.
 - **Project-local state** — managed paths are verified against the current project before filesystem mutation.
@@ -196,8 +195,8 @@ CATZ keeps its behavior small and predictable. The `v0.1.1` source target adds e
 - **Validated manifest data** — harness names and versions reject unsafe/control-character payloads before terminal output or mutation.
 - **Read-only diagnostics** — `catz harness doctor` reports problems without repairing or rewriting files, including redirected/symlinked workspace paths.
 - **Cross-platform verification** — CI runs on Windows and Ubuntu with Node.js 20 and 22.
-- **Adversarial filesystem tests** — the `v0.1.1` source target covers symlink/junction escapes and terminal-control manifest payloads.
-- **Release-tested** — the public `0.1.0` package passed the original clean-room `npx` lifecycle; the security patch will receive a new clean-room acceptance run before publication.
+- **Adversarial filesystem tests** — the suite covers symlink/junction escapes and terminal-control manifest payloads.
+- **Release-tested** — the public `0.1.0` package passed the original clean-room `npx` lifecycle.
 
 
 ## Requirements
@@ -222,7 +221,7 @@ npm ci
 npm test
 ```
 
-The current source target contains **52 passing tests**, including adversarial filesystem, manifest-safety, scaffold, and interactive-guard coverage.
+The test suite includes adversarial filesystem, manifest-safety, scaffold, and interactive-guard coverage.
 
 ### Link the CLI locally
 
@@ -245,10 +244,10 @@ The published package intentionally ships compiled `dist/` output plus npm's aut
 
 ## Release
 
-Current public package:
+Release target:
 
 ```text
-catz-harness@0.1.2
+catz-harness@0.1.3
 ```
 
 Run it directly with:
