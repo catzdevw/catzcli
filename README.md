@@ -1,258 +1,126 @@
-<p align="center">
-  <img src="assets/catz-hero.gif" alt="CATZ Harness CLI v0.1.3 pixel cat waking up above the menu with Add a harness selected" width="727">
-</p>
+<p align="center"><img src="https://raw.githubusercontent.com/catzdevw/catzcli/main/assets/catz-hero.gif" width="727" alt="The CATZ pixel cat wakes up beside the workspace status and command menu"></p>
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/catz-harness"><img src="https://img.shields.io/npm/v/catz-harness?label=npm&color=7c3aed" alt="npm version"></a>
-  <a href="https://github.com/catzdevw/catzcli/actions/workflows/ci.yml"><img src="https://github.com/catzdevw/catzcli/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/node-%3E%3D20-22c55e?logo=node.js&logoColor=white" alt="Node.js 20 or newer">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22d3ee" alt="MIT License"></a>
-</p>
+# Install CATZ Harness CLI
 
-<p align="center">
-  <strong>The project-local installer and workspace manager for reusable CATZ engineering harnesses.</strong>
-</p>
+CATZ helps you set up a project, create agent skills, and manage reusable engineering instructions called harnesses. Install the CLI once, then initialize each project where you want to use it.
 
-> [!IMPORTANT]
-> **Security update:** npm `v0.1.0` has a known symlink/junction workspace-boundary weakness when used inside a maliciously prepared repository. `v0.1.1` hardens filesystem containment. Avoid running `v0.1.0` in untrusted repositories.
+### 1. Check Node.js and npm
 
-<p align="center">
-  <a href="#why-catz">Why CATZ</a> ·
-  <a href="#how-it-works">How It Works</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#commands">Commands</a> ·
-  <a href="#harnesses">Harnesses</a> ·
-  <a href="#safety-by-design">Safety</a> ·
-  <a href="#roadmap">Roadmap</a>
-</p>
+Open PowerShell on Windows or Terminal on macOS or Linux. Run both commands.
 
----
-
-## How It Works
-
-Three commands are enough to understand the core workflow.
-
-### 1. Initialize
-
-```bash
-npx catz-harness init
+```sh
+node --version
+npm --version
 ```
 
-Creates a project-local CATZ workspace.
+CATZ requires **Node.js 20 or newer**. If either command is missing or Node.js is too old, [install Node.js LTS](https://nodejs.org/en/download), reopen your terminal, and check again.
 
-### 2. Install a harness
+### 2. Install the CLI
 
-```bash
-npx catz-harness harness add presentation
-```
-
-Adds the harness to `.catz/harnesses/` and registers its version in the workspace manifest.
-
-### 3. Validate
-
-```bash
-npx catz-harness harness doctor
-```
-
-Checks the runtime, workspace, manifest, harness directories, metadata, names, and versions without repairing or rewriting state.
-
-## Quick Start
-
-### With Node.js (`>=20`)
-
-No global installation is required via `npx`, or install globally so `catz` is available anywhere:
-
-```bash
-npm install -g catz-harness
+```sh
+npm install --global catz-harness@latest
 catz --version
 ```
 
-Or run directly with `npx`:
+The npm package is `catz-harness`. The command you type is `catz`. You should see `CATZ Harness CLI` followed by the installed version.
 
-```bash
-npx catz-harness --version
-npx catz-harness init
-npx catz-harness harness add presentation
-npx catz-harness harness list
-npx catz-harness harness doctor
-npx catz-harness harness remove presentation
-npx catz-harness harness list
+### 3. Open a project
+
+If you already have a project, open a terminal in its root folder. To try CATZ in a new folder, run these commands instead.
+
+```sh
+mkdir catz-demo
+cd catz-demo
 ```
 
-### Without Node.js (Standalone Binaries)
+### 4. Initialize and check the workspace
 
-Download the pre-built executable for Windows (`catz-windows-x64.exe`), macOS (`catz-macos-arm64` / `catz-macos-x64`), or Linux (`catz-linux-x64` / `catz-linux-arm64`) from **GitHub Releases**, add it to your `PATH`, and run `catz`.
-
-### With Docker
-
-```bash
-docker run --rm -v "${PWD}:/workspace" -w /workspace ghcr.io/catzdevw/catz-harness init
+```sh
+catz init
+catz harness doctor
 ```
 
-CATZ creates a small, visible workspace inside the current project:
+CATZ creates `.catz/catz.json` to track installed harnesses and `.catz/harnesses/` to store their files. On a fresh workspace, doctor reports **No harnesses installed** followed by **Everything looks healthy.**
 
-```text
-your-project/
-└── .catz/
-    ├── catz.json
-    └── harnesses/
-        └── presentation/
-            └── harness.json
+### 5. Launch the animated menu
+
+```sh
+catz
 ```
 
-## Commands
+Use **↑** and **↓** to move, **Enter** to choose an action, and **Exit** to return to your shell. The next time you open this project, just run `catz`.
 
-| Command | Purpose |
+## Try CATZ without a global install
+
+In your project folder, run the following commands. If npm asks to download the package, confirm to continue.
+
+```sh
+npx catz-harness@latest init
+npx catz-harness@latest
+```
+
+For any command below, you can replace `catz` with `npx catz-harness@latest`.
+
+## Add your first agent skill
+
+Choose **Add AI Engineering skill** in the menu or run these commands from the project root.
+
+```sh
+catz skills init
+catz skills add ai-engineering
+catz skills list
+```
+
+Open `.agents/skills/ai-engineering/SKILL.md` to adapt the instructions to your project. To start a custom skill, run `catz skills add code-review` and edit `.agents/skills/code-review/SKILL.md`.
+
+## Try a harness
+
+The built-in `presentation` example lets you try installing and checking a harness. It contains sample files and does not generate PowerPoint slides.
+
+```sh
+catz harness add presentation
+catz harness list
+catz harness doctor
+```
+
+To remove the example, run `catz harness remove presentation`. This deletes its installed folder and removes its entry from the workspace manifest. Save any edits you want to keep first.
+
+## Create project folders
+
+Choose one command based on the layout you want.
+
+| Layout | Command |
 | --- | --- |
-| `catz` | Launch the interactive cat mascot menu when running in a TTY (prints help in non-TTY/CI). |
-| `catz init` | Initialize a CATZ workspace without overwriting an existing manifest. |
-| `catz scaffold [folders...] [--frontend <empty\|vite-react-ts>] [--backend <empty\|standard>]` | Create project folders (`frontend/` with Vite + React + TypeScript or empty, `backend/` with `src/`, `routes/`, `controllers/`, `tests/` or empty, or custom folder names). |
-| `catz harness add [name]` | Install a supported harness and register its version (prompts to pick one if `name` is omitted in a TTY). |
-| `catz harness list` | List harnesses registered in `.catz/catz.json`. |
-| `catz harness remove [name]` | Remove a registered harness after containment verification (prompts to pick and confirm in a TTY unless `-y`/`--yes` is passed). |
-| `catz harness doctor` | Run read-only health checks across the workspace and installed harnesses. |
+| Empty frontend and backend folders | `catz scaffold` |
+| Custom folders | `catz scaffold web api docs` |
+| Vite, React, TypeScript, and a standard backend structure | `catz scaffold --frontend vite-react-ts --backend standard` |
 
-### CLI Options
+The Vite option downloads a project generator and may require a newer Node.js version. For an interactive setup, choose **Create project folders** in the menu.
 
-| Option | Purpose |
+## Troubleshooting
+
+| Symptom | What to do |
 | --- | --- |
-| `--help`, `-h` | Print command usage and exit. |
-| `--version`, `-V` | Print the CLI version and exit. |
-| `--yes`, `-y` | Skip interactive confirmation prompts (for scripts/automation). |
-| `--no-interactive` | Disable interactive menus and prompts; behave strictly as a non-interactive CLI. |
+| Your shell cannot find `catz` | Reopen the terminal and run `catz --version`. If it still fails, try `npx catz-harness@latest --version`. |
+| The menu shows an uninitialized workspace | Check that you are in the project root, then run `catz init`. |
+| The cat appears as plain text | Expand the terminal to at least 68 columns and 20 rows. Longer messages need more space. Check whether `NO_COLOR` is set. |
+| You want the pixel cat without animation | Set `CATZ_NO_MOTION=1` in your environment. In PowerShell, run `$env:CATZ_NO_MOTION = "1"` before launching CATZ. |
+| You see help instead of the menu | Run `catz` in an interactive terminal. CI, redirected streams, and `--no-interactive` disable prompts. |
 
-### Interactive Mode Guidelines
+Run `catz --help` for all commands. In scripts, pass explicit names and use `--no-interactive`. Harness removal can proceed without a confirmation prompt in this mode.
 
-- **Interactive Hub:** Running `catz` with no arguments inside an interactive terminal displays the CATZ cat mascot, workspace status, and an arrow-key menu (including **Create project folders** for Vite + React + TypeScript frontend, standard backend structure, or custom folders).
-- **Guided Flows:** After `catz init`, the CLI offers to install a harness immediately. Running `catz harness add` or `catz harness remove` without `<name>` opens an arrow-key selector.
-- **Pixel mascot:** The cat wakes up once on startup in color terminals with enough space (at least 68 columns and 20 rows). Set `CATZ_NO_MOTION=1` to keep the pixel art still. Set `NO_COLOR=1` for the classic text cat. Compact terminals also use the text version.
-- **Automation & CI:** When `stdin`/`stdout` is not a TTY, when `CI` is set, or when `--no-interactive` is passed, CATZ never blocks on prompts—it prints help or executes directly. Use `-y` / `--yes` with `catz harness remove <name>` in scripts to skip confirmation.
-- **Color Control:** Set `NO_COLOR=1` to disable ANSI colors in the mascot banner.
+## Update or uninstall
 
-### Workspace manifest
+To update, repeat `npm install --global catz-harness@latest` and check `catz --version`. To uninstall, run `npm uninstall --global catz-harness`. Your project files stay in place.
 
-The workspace manifest is the source of truth for installed state:
+## Contribute
 
-```json
-{
-  "version": 1,
-  "harnesses": {
-    "presentation": {
-      "version": "0.1.0"
-    }
-  }
-}
-```
-
-## Harnesses
-
-### Available in v0.1.0
-
-`presentation` is the built-in installable harness name used by the first public CLI release.
-
-> [!NOTE]
-> **v0.1.0 integration status:** `presentation` currently installs a built-in fixture used to validate the CLI contract. The full CATZ PowerPoint Presentation Harness is not bundled in this release; it will replace the fixture in a later integration step.
-
-### CATZ ecosystem direction
-
-The broader CATZ ecosystem is designed around reusable engineering harnesses for areas such as:
-
-- PowerPoint presentation workflows
-- product requirements
-- architecture
-- UI/UX
-- frontend engineering
-- backend and business logic
-- API contracts
-- databases
-- security
-- software testing and QA
-
-These ecosystem projects are not automatically installable through the CLI unless they are explicitly integrated and supported by the current release.
-
-## Safety by Design
-
-CATZ keeps its behavior small and predictable. Version `0.1.1` added explicit filesystem-boundary hardening after the first public security audit.
-
-- **Verified filesystem containment** — write/delete operations reject symlinked or junction CATZ paths and fail closed when containment cannot be proven.
-- **Project-local state** — managed paths are verified against the current project before filesystem mutation.
-- **Manifest-based state** — `.catz/catz.json` is the source of truth for installed harnesses.
-- **Idempotent operations** — repeated initialization, installation, and removal are handled safely.
-- **Validated manifest data** — harness names and versions reject unsafe/control-character payloads before terminal output or mutation.
-- **Read-only diagnostics** — `catz harness doctor` reports problems without repairing or rewriting files, including redirected/symlinked workspace paths.
-- **Cross-platform verification** — CI runs on Windows and Ubuntu with Node.js 20 and 22.
-- **Adversarial filesystem tests** — the suite covers symlink/junction escapes and terminal-control manifest payloads.
-- **Release-tested** — the public `0.1.0` package passed the original clean-room `npx` lifecycle.
-
-
-## Requirements
-
-- Node.js 20 or newer
-- npm / npx
-
-## Development
-
-<details>
-<summary><strong>Local development and package verification</strong></summary>
-
-### Install dependencies
-
-```bash
+```sh
+git clone https://github.com/catzdevw/catzcli.git
+cd catzcli
 npm ci
-```
-
-### Run the test suite
-
-```bash
 npm test
+node dist/cli.js --help
 ```
 
-The test suite includes adversarial filesystem, manifest-safety, scaffold, and interactive-guard coverage.
-
-### Link the CLI locally
-
-```bash
-npm link
-catz --version
-catz --help
-```
-
-### Inspect the npm package
-
-```bash
-npm pack --dry-run
-npm pack
-```
-
-The published package intentionally ships compiled `dist/` output plus npm's automatically included package metadata, README, and license. Source files and tests are not included in the npm tarball.
-
-</details>
-
-## Release
-
-Release target:
-
-```text
-catz-harness@0.1.3
-```
-
-Run it directly with:
-
-```bash
-npx catz-harness init
-```
-
-## License
-
-Released under the [MIT License](LICENSE).
-
----
-
-<p align="center">
-  <img src="assets/catz-mascot.svg" alt="CATZ mascot" width="92">
-</p>
-
-<p align="center">
-  <strong>CATZ Harness CLI</strong><br>
-  Build. Install. Manage. Validate.
-</p>
+[Source code](https://github.com/catzdevw/catzcli) · [Report an issue](https://github.com/catzdevw/catzcli/issues) · [npm package](https://www.npmjs.com/package/catz-harness) · [MIT license](https://github.com/catzdevw/catzcli/blob/main/LICENSE)

@@ -14,13 +14,13 @@ const repoRoot = path.resolve(
 const cliPath = path.join(repoRoot, "dist", "cli.js");
 
 test("renderCatBanner renders the cat mascot with version and mood", () => {
-  const happy = renderCatBanner({ version: "0.1.3", mood: "happy" });
+  const happy = renderCatBanner({ version: "0.1.4", mood: "happy" });
   assert.match(happy, /\/\\_\/\\/);
   assert.match(happy, /\( \^\.\^ \)/);
-  assert.match(happy, /CATZ Harness CLI v0\.1\.3/);
+  assert.match(happy, /CATZ Harness CLI v0\.1\.4/);
 
   const alert = renderCatBanner({
-    version: "0.1.3",
+    version: "0.1.4",
     mood: "alert",
     subtitle: "Check failed",
   });
@@ -39,6 +39,6 @@ test("cli with no args in non-TTY prints help and exits 0", () => {
   });
 
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /CATZ Harness CLI v0\.1\.3/);
+  assert.match(result.stdout, /CATZ Harness CLI v0\.1\.4/);
   assert.match(result.stdout, /Usage:\n  catz <command>/);
 });
