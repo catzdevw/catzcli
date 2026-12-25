@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   publish:
-    if: github.event.created && github.repository == 'catzdevw/catzcli'
+    if: github.event.before == '8c9ebcc80a457286f587de506d6bd6eba1642183' && github.repository == 'catzdevw/catzcli'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
