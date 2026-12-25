@@ -70,24 +70,22 @@ function mascot(mood: CatMood, frame: number): string[] {
 
 const READY = /^Workspace ready \((.+)\)\.$/;
 
-function wide(options: CatBannerOptions): boolean {
-  const status = options.subtitle ?? DEFAULT_SUBTITLES[options.mood ?? "happy"];
-  const displayStatus = status.replace(READY, "Workspace ready · $1");
-  // Reserve a column after the status to avoid automatic line wrapping.
+// The six animated rows must fit without wrapping or scrolling mid-frame.
+function supportsPixels(): boolean {
+  const { isTTY, columns, rows } = process.stdout;
   return (
-    !!process.stdout.isTTY &&
+    !!isTTY &&
     !("NO_COLOR" in process.env) &&
     process.env.TERM !== "dumb" &&
-    process.stdout.rows >= 20 &&
-    process.stdout.columns >=
-      Math.max(68, 29 + displayStatus.length, 45 + options.version.length)
+    rows >= 8 &&
+    columns >= 40
   );
 }
 
 function renderFrame(options: CatBannerOptions, frame = 6): string {
   const mood = options.mood ?? "happy";
   const status = options.subtitle ?? DEFAULT_SUBTITLES[mood];
-  if (!wide(options)) {
+  if (!supportsPixels()) {
     const faces = {
       happy: "( ^.^ )",
       working: "( o.o )",
@@ -107,20 +105,39 @@ function renderFrame(options: CatBannerOptions, frame = 6): string {
   ].map((line, i) => paint(frame === i + 1 ? "w" : ["c", "v", "p"][i]!, line));
   const tone = mood === "alert" ? "a" : mood === "happy" ? "g" : "c";
   const ready = READY.exec(status);
-  const lines = [
-    ...logo,
-    "Harness CLI  " + paint("v", "v" + options.version),
-    "",
+  const width = process.stdout.columns;
+  // Leave a free column at the right edge to avoid terminal auto-wrap.
+  const available = width - 26 - 1;
+  const compact = available < 23;
+  const showVersion = options.version.length + 1 <= available;
+  const message =
     paint(tone, "● ") +
-      (ready ? "Workspace ready" + paint("v", " · ") + ready[1] : status),
+    (ready ? "Workspace ready" + paint("v", " · ") + ready[1] : status);
+  const below =
+    2 + status.replace(READY, "Workspace ready · $1").length > available;
+  const lines = [
+    ...(compact ? [paint("c", "CATZ"), paint("v", "Harness CLI"), ""] : logo),
+    (!compact && available >= 14 + options.version.length
+      ? "Harness CLI  "
+      : "") + (showVersion ? paint("v", "v" + options.version) : ""),
+    "",
+    below ? "" : message,
   ];
   const spark = [" ", "·", "+", "✦", "·", "+", "✦"][frame] ?? " ";
-  return mascot(mood, frame)
+  const banner = mascot(mood, frame)
     .map(
       (row, i) =>
         "  " + row + (i === 0 ? paint("c", spark) : " ") + "   " + lines[i],
     )
     .join("\n");
+  // Only the settled frame includes extra lines. The animation always
+  // redraws six rows, even when the status wraps in a narrow pane.
+  if (frame !== 6) return banner;
+  return (
+    banner +
+    (showVersion ? "" : "\n  v" + options.version) +
+    (below ? "\n  " + message : "")
+  );
 }
 
 export function renderCatBanner(options: CatBannerOptions): string {
@@ -132,17 +149,17 @@ export async function printCatBanner(options: CatBannerOptions): Promise<void> {
   const out = process.stdout;
   const animate =
     !shown &&
-    wide(options) &&
+    supportsPixels() &&
     options.mood === "happy" &&
     !process.env.CI &&
     !process.env.CATZ_NO_MOTION;
   shown = true;
   if (animate) {
-    const width = out.columns;
+    const { columns, rows } = out;
     for (const [frame, ms] of [75, 55, 70, 80, 55, 65].entries()) {
       out.write(renderFrame(options, frame));
       await new Promise<void>((resolve) => setTimeout(resolve, ms));
-      if (out.columns !== width || !wide(options)) {
+      if (out.columns !== columns || out.rows !== rows || !supportsPixels()) {
         out.write("\n");
         break;
       }
@@ -150,7 +167,7 @@ export async function printCatBanner(options: CatBannerOptions): Promise<void> {
     }
   }
   console.log(renderCatBanner(options));
-  if (wide(options)) {
+  if (supportsPixels()) {
     console.log(
       "  " + paint("border", "─".repeat(Math.min(out.columns - 5, 68))),
     );
