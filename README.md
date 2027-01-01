@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/catzdevw/catzcli/main/assets/catz-hero.gif" width="727" alt="The CATZ pixel cat wakes up beside the workspace status and command menu"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/catzdevw/catzcli/main/assets/catz-menu.gif" width="820" alt="CATZ CLI walkthrough using the arrow keys and Enter to list project skills and run workspace diagnostics"></p>
 
 # Install CATZ Harness CLI
 
