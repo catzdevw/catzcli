@@ -1,6 +1,6 @@
 <p align="center"><img src="https://raw.githubusercontent.com/catzdevw/catzcli/main/assets/catz-menu.gif" width="820" alt="CATZ CLI walkthrough using the arrow keys and Enter to list project skills and run workspace diagnostics"></p>
 
-# Install CATZ Harness CLI
+# Install CATZ CLI
 
 CATZ helps you set up a project, create agent skills, and manage reusable engineering instructions called harnesses. Install the CLI once, then initialize each project where you want to use it.
 
